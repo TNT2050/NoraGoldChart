@@ -5,7 +5,9 @@ Independent live gold chart page for Nora Gold.
 ## Current MVP
 - TradingView Gold widget using `TVC:GOLD`
 - 1-minute default interval
-- Drawing toolbar, symbol change and save-image controls enabled in the embedded widget
+- Local overlay tools for drawing lines, rectangles and points; drawings autosave in this browser on this device
+- Move and delete saved drawings; chart gestures are available again via the “حرکت چارت” control
+- TradingView widget retains its own symbol and save-image controls
 - Dark black-and-gold Nora Gold frame
 - Tehran timezone
 - No external watchlist configured
