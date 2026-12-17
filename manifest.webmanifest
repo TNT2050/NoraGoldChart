@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "Nora Gold Chart",
+  "short_name": "Nora Gold",
+  "description": "نمودار زنده طلا نورا گلد",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#090909",
+  "theme_color": "#090909",
+  "icons": [
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
