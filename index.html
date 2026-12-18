@@ -2,66 +2,144 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#090909">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Youssef.Trader">
+<title>Youssef.Trader | XAUUSD</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="./icon.svg">
-<title>Youssef.Trader | Live Gold Chart</title>
 <style>
-:root{color-scheme:dark;--bg:#090909;--gold:#d6ad55;--line:#392c18}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:var(--bg);color:#f5f1e8;font-family:Tahoma,Arial,sans-serif}
-body{display:flex;flex-direction:column;min-height:0}
-header{height:52px;flex:0 0 52px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;border-bottom:1px solid var(--line);background:#0d0d0d}
-.brand{display:flex;align-items:center;gap:9px;font-weight:bold;letter-spacing:.5px;color:var(--gold)}
-.mark{width:28px;height:28px;border:1px solid var(--gold);border-radius:50%;display:grid;place-items:center}
-.status{font-size:11px;color:#b9aa8d}
-
-.chart{flex:1;min-height:0;background:#fff;position:relative;overflow:hidden}
-iframe{display:block;width:100%;height:100%;border:0}
-.toolbar-row{flex:0 0 auto;position:relative;z-index:6;display:flex;justify-content:center;padding:5px 6px;background:#0d0d0d;border-bottom:1px solid var(--line)}
-.draw-toolbar{position:static;display:flex;flex-wrap:wrap;justify-content:center;gap:5px;max-width:100%;padding:5px;background:transparent;border:0;border-radius:0;direction:rtl}
-.draw-toolbar button{border:1px solid #594522;background:#19150e;color:#f5e8c8;border-radius:6px;padding:7px 9px;font:12px Tahoma;cursor:pointer}
-.draw-toolbar button.active{background:#d6ad55;color:#111;border-color:#f0d18a;font-weight:bold}
-.draw-toolbar button.danger{border-color:#74433b;color:#ffc6b8}
-.draw-toolbar small{align-self:center;color:#d6ad55;font-size:10px;padding:0 4px}
-#drawing-layer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;touch-action:none;z-index:4}
-.chart.draw-enabled #drawing-layer{pointer-events:auto;cursor:crosshair}
-@media(max-width:600px){.toolbar-row{padding:4px 3px}.draw-toolbar{gap:3px;padding:2px}.draw-toolbar button{font-size:10px;padding:6px 7px}.draw-toolbar small{font-size:9px}}
-
-footer{height:24px;flex:0 0 24px;display:grid;place-items:center;border-top:1px solid var(--line);font-size:10px;color:#9c8b6c;background:#0d0d0d}
-@media(max-width:600px){header{height:46px;flex-basis:46px;padding:0 9px}.status{font-size:9px}}
+:root{color-scheme:dark;--bg:#090909;--panel:#111;--gold:#d6ad55;--line:#3a2c17;--muted:#a99a7c}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:#eee;font-family:Tahoma,Arial,sans-serif}
+body{display:flex;flex-direction:column}
+header{height:48px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:#0d0d0d;border-bottom:1px solid var(--line);gap:8px}
+.brand{color:var(--gold);font-weight:bold;white-space:nowrap}.quote{display:flex;align-items:center;gap:10px;direction:ltr;font-size:13px}.price{font-weight:bold;font-size:17px;color:#f5e8c8;font-variant-numeric:tabular-nums}.status{font-size:10px;color:#d0b879;white-space:nowrap}
+.controls{height:42px;flex:none;display:flex;align-items:center;gap:5px;padding:4px 8px;background:#0c0c0c;border-bottom:1px solid var(--line);overflow-x:auto;direction:ltr}
+.controls button,.tools button{background:#19150e;color:#eadbb8;border:1px solid #554321;border-radius:5px;padding:6px 9px;font:12px Tahoma;white-space:nowrap}
+.controls button.active,.tools button.active{background:var(--gold);color:#111;font-weight:bold}
+.controls .spacer{flex:1}
+.workspace{flex:1;min-height:0;display:flex;direction:ltr;position:relative}
+.tools{width:45px;flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;padding:7px 4px;background:#0d0d0d;border-right:1px solid var(--line);z-index:5}
+.tools button{width:35px;height:35px;padding:0;font-size:16px;display:grid;place-items:center}
+.tools .sep{width:25px;height:1px;background:var(--line);margin:2px 0}
+.chart-wrap{flex:1;min-width:0;min-height:0;position:relative;background:#090d12}
+#chart{position:absolute;inset:0}
+#draw-layer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+#draw-layer.enabled{pointer-events:auto;cursor:crosshair;touch-action:none}
+footer{height:22px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 9px;background:#0d0d0d;border-top:1px solid var(--line);font-size:9px;color:var(--muted)}
+.toast{position:absolute;bottom:30px;left:12px;background:#19150e;border:1px solid var(--gold);padding:7px 10px;border-radius:6px;font-size:11px;z-index:10;display:none}
+@media(max-width:600px){header{height:43px;padding:0 8px}.brand{font-size:12px}.quote{gap:6px}.price{font-size:15px}.status{font-size:9px}.controls{height:39px;padding:3px 5px}.controls button{font-size:11px;padding:6px 8px}.tools{width:40px;padding:5px 3px;gap:5px}.tools button{width:32px;height:32px;font-size:15px}}
 </style>
 </head>
 <body>
-<header><div class="brand"><span class="mark">Y</span><span>Youssef.Trader</span></div><div class="status">LIVE GOLD CHART · TVC:GOLD</div></header>
-
-<main class="chart" id="chart-area">
-<iframe id="gold-chart" title="TradingView Live Gold Chart" allowfullscreen></iframe>
-
+<header>
+ <div class="brand">◆ Youssef.Trader</div>
+ <div class="quote"><span id="live-status" class="status">CONNECTING…</span><span id="last-price" class="price">—</span><span class="status">XAU/USD</span></div>
+</header>
+<nav class="controls" aria-label="Timeframes">
+ <button data-tf="60" class="active">1m</button><button data-tf="300">5m</button><button data-tf="900">15m</button><button data-tf="1800">30m</button><button data-tf="3600">1H</button><button data-tf="14400">4H</button><button data-tf="86400">1D</button>
+ <span class="spacer"></span><button id="fit">نمایش همه</button><button id="save">ذخیره</button>
+</nav>
+<main class="workspace">
+ <aside class="tools" aria-label="Drawing tools">
+  <button data-tool="cursor" class="active" title="حرکت چارت">↖</button>
+  <div class="sep"></div>
+  <button data-tool="trend" title="خط روند">／</button>
+  <button data-tool="horizontal" title="خط افقی">―</button>
+  <button data-tool="rectangle" title="مستطیل">▱</button>
+  <button data-tool="ray" title="نیم‌خط">↗</button>
+  <div class="sep"></div>
+  <button data-tool="delete" title="حذف آخرین ترسیم">⌫</button>
+  <button id="clear" title="پاک کردن همه ترسیم‌ها">✕</button>
+ </aside>
+ <section class="chart-wrap" id="chart-wrap">
+  <div id="chart"></div><canvas id="draw-layer"></canvas>
+  <div class="toast" id="toast"></div>
+ </section>
 </main>
-<footer>نمودار زنده طلا · Youssef.Trader</footer>
+<footer><span>قیمت زنده از Deriv · frxXAUUSD</span><span id="draw-count">0 drawing(s) saved on this device</span></footer>
+<script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
 <script>
-const config={
-symbol:"TVC:GOLD",frameElementId:"nora_gold_tradingview",interval:"1",
-hide_side_toolbar:"0",allow_symbol_change:"1",save_image:"1",details:"1",
-studies:"[]",theme:"Dark",style:"1",timezone:"Asia/Tehran",
-hideideasbutton:"1",withdateranges:"1",studies_overrides:"{}",
-utm_source:"noragoldgallery97.ir",utm_medium:"widget",
-utm_campaign:"nora_gold_chart",utm_term:"TVC:GOLD",
-"page-uri":"noragoldgallery97.ir/chart"
-};
-const base="https://s.tradingview.com/goldprice/widgetembed/?hideideas=1&overrides=%7B%7D&enabled_features=%5B%5D&disabled_features=%5B%5D&locale=en#";
-document.getElementById("gold-chart").src=base+encodeURIComponent(JSON.stringify(config));
-</script>
-
-<script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(err => console.warn("Service worker registration failed:", err)));
+(function(){
+const $=id=>document.getElementById(id);
+const chartEl=$('chart'),canvas=$('draw-layer'),ctx=canvas.getContext('2d');
+const chart=LightweightCharts.createChart(chartEl,{
+ width:chartEl.clientWidth,height:chartEl.clientHeight,
+ layout:{background:{type:'solid',color:'#090d12'},textColor:'#c9cdd4',fontFamily:'Tahoma,Arial',fontSize:11},
+ grid:{vertLines:{color:'#17202b'},horzLines:{color:'#17202b'}},
+ rightPriceScale:{borderColor:'#34404d',scaleMargins:{top:.08,bottom:.08}},
+ timeScale:{borderColor:'#34404d',timeVisible:true,secondsVisible:false,rightOffset:8},
+ crosshair:{mode:LightweightCharts.CrosshairMode.Normal},
+ handleScroll:{mouseWheel:true,pressedMouseMove:true,horzTouchDrag:true,vertTouchDrag:true},
+ handleScale:{axisPressedMouseMove:true,mouseWheel:true,pinch:true}
+});
+const series=chart.addCandlestickSeries({upColor:'#26a69a',downColor:'#ef5350',borderUpColor:'#26a69a',borderDownColor:'#ef5350',wickUpColor:'#26a69a',wickDownColor:'#ef5350',priceLineVisible:true,lastValueVisible:true});
+let granularity=60,ws=null,tickSub=null,lastCandle=null,activeTool='cursor',pending=null;
+let drawings=[];
+try{drawings=JSON.parse(localStorage.getItem('youssef_trader_drawings_v1')||'[]')}catch(e){drawings=[]}
+function toast(msg){const el=$('toast');el.textContent=msg;el.style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.style.display='none',1900)}
+function setStatus(s){$('live-status').textContent=s}
+function persist(){try{localStorage.setItem('youssef_trader_drawings_v1',JSON.stringify(drawings));$('draw-count').textContent=drawings.length+' drawing(s) saved on this device'}catch(e){toast('ذخیره‌سازی در مرورگر در دسترس نیست')}}
+function resizeCanvas(){const r=canvas.getBoundingClientRect(),dpr=window.devicePixelRatio||1;canvas.width=Math.round(r.width*dpr);canvas.height=Math.round(r.height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);drawAll()}
+function xy(point){const x=chart.timeScale().timeToCoordinate(point.time),y=series.priceToCoordinate(point.price);return x==null||y==null?null:{x,y}}
+function drawAll(){
+ const r=canvas.getBoundingClientRect();ctx.clearRect(0,0,r.width,r.height);
+ ctx.lineWidth=1.6;ctx.strokeStyle='#e3b95f';ctx.fillStyle='rgba(214,173,85,.12)';
+ for(const d of drawings){const a=xy(d.a);if(!a)continue;const b=d.b?xy(d.b):null;
+  ctx.beginPath();
+  if(d.type==='horizontal'){ctx.moveTo(0,a.y);ctx.lineTo(r.width,a.y);ctx.stroke();ctx.fillStyle='#e3b95f';ctx.font='11px Tahoma';ctx.fillText(Number(d.a.price).toFixed(2),6,a.y-5)}
+  else if(b&&d.type==='rectangle'){ctx.strokeRect(a.x,a.y,b.x-a.x,b.y-a.y);ctx.fillRect(a.x,a.y,b.x-a.x,b.y-a.y)}
+  else if(b&&(d.type==='trend'||d.type==='ray')){ctx.moveTo(a.x,a.y);if(d.type==='ray'){const dx=b.x-a.x,dy=b.y-a.y,k=Math.max(r.width/Math.max(Math.abs(dx),1),r.height/Math.max(Math.abs(dy),1))*1.5;ctx.lineTo(a.x+dx*k,a.y+dy*k)}else ctx.lineTo(b.x,b.y);ctx.stroke()}
+  ctx.fillStyle='#f4d58e';ctx.beginPath();ctx.arc(a.x,a.y,2.7,0,Math.PI*2);ctx.fill();if(b){ctx.beginPath();ctx.arc(b.x,b.y,2.7,0,Math.PI*2);ctx.fill()}
+ }
+ if(pending){const a=xy(pending.a),b=xy(pending.b);if(a&&b){ctx.setLineDash([5,4]);ctx.strokeStyle='#fff0c2';ctx.strokeRect(a.x,a.y,b.x-a.x,b.y-a.y);ctx.setLineDash([])}}
 }
+function setTool(t){activeTool=t;pending=null;document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('active',b.dataset.tool===t));canvas.classList.toggle('enabled',t!=='cursor'&&t!=='delete');drawAll()}
+document.querySelectorAll('[data-tool]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.tool==='delete'){drawings.pop();persist();drawAll();toast('آخرین ترسیم حذف شد');setTool('cursor')}else setTool(b.dataset.tool)}));
+$('clear').addEventListener('click',()=>{if(confirm('همه ترسیم‌ها پاک شوند؟')){drawings=[];pending=null;persist();drawAll()}});
+$('save').addEventListener('click',()=>{persist();toast('ترسیم‌ها روی همین دستگاه ذخیره شدند')});
+canvas.addEventListener('pointerdown',e=>{
+ if(activeTool==='cursor'||activeTool==='delete')return;
+ const rect=canvas.getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top;
+ const time=chart.timeScale().coordinateToTime(x),price=series.coordinateToPrice(y);
+ if(time==null||price==null)return;
+ const p={time,price};
+ if(activeTool==='horizontal'){drawings.push({type:'horizontal',a:p});persist();drawAll();return}
+ if(!pending){pending={type:activeTool,a:p};drawAll();return}
+ drawings.push({type:pending.type,a:pending.a,b:p});pending=null;persist();drawAll();
+});
+canvas.addEventListener('pointermove',e=>{if(!pending)return;const rect=canvas.getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top,time=chart.timeScale().coordinateToTime(x),price=series.coordinateToPrice(y);if(time!=null&&price!=null){pending.b={time,price};drawAll()}});
+chart.timeScale().subscribeVisibleTimeRangeChange(drawAll);
+chart.subscribeCrosshairMove(drawAll);
+new ResizeObserver(()=>{chart.applyOptions({width:chartEl.clientWidth,height:chartEl.clientHeight});resizeCanvas()}).observe(chartEl);
+window.addEventListener('resize',resizeCanvas);
+function closeSocket(){if(ws){try{if(tickSub)ws.send(JSON.stringify({forget:tickSub}))}catch(e){}try{ws.close()}catch(e){}}ws=null;tickSub=null}
+function connect(){
+ closeSocket();setStatus('CONNECTING…');
+ ws=new WebSocket('wss://ws.derivws.com/websockets/v3?app_id=1089');
+ ws.onopen=()=>{
+  setStatus('LOADING');
+  ws.send(JSON.stringify({ticks_history:'frxXAUUSD',adjust_start_time:1,count:500,end:'latest',granularity:granularity,style:'candles',req_id:1}));
+  ws.send(JSON.stringify({ticks:'frxXAUUSD',subscribe:1,req_id:2}));
+ };
+ ws.onmessage=ev=>{
+  let msg;try{msg=JSON.parse(ev.data)}catch(e){return}
+  if(msg.error){setStatus('FEED ERROR');console.warn(msg.error.message);return}
+  if(msg.candles){const data=msg.candles.map(c=>({time:Number(c.epoch),open:Number(c.open),high:Number(c.high),low:Number(c.low),close:Number(c.close)}));if(data.length){series.setData(data);lastCandle={...data[data.length-1]};chart.timeScale().fitContent();setStatus('LIVE');drawAll()}}
+  if(msg.subscription&&msg.subscription.id)tickSub=msg.subscription.id;
+  if(msg.tick){const t=Number(msg.tick.epoch),p=Number(msg.tick.quote);if(!Number.isFinite(p))return;$('last-price').textContent=p.toFixed(2);$('last-price').style.color=lastCandle&&p>=lastCandle.close?'#4bd2a6':'#ff7777';
+   const bucket=Math.floor(t/granularity)*granularity;
+   if(!lastCandle||bucket>lastCandle.time){lastCandle={time:bucket,open:p,high:p,low:p,close:p}}
+   else if(bucket===lastCandle.time){lastCandle={...lastCandle,high:Math.max(lastCandle.high,p),low:Math.min(lastCandle.low,p),close:p}}
+   series.update(lastCandle);setStatus('LIVE');
+  }
+ };
+ ws.onerror=()=>setStatus('CONNECTION ERROR');
+ ws.onclose=()=>{setStatus('RECONNECTING');setTimeout(connect,4000)};
+}
+document.querySelectorAll('[data-tf]').forEach(b=>b.addEventListener('click',()=>{granularity=Number(b.dataset.tf);document.querySelectorAll('[data-tf]').forEach(x=>x.classList.toggle('active',x===b));lastCandle=null;connect()}));
+$('fit').addEventListener('click',()=>chart.timeScale().fitContent());
+resizeCanvas();persist();connect();
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+})();
 </script>
 </body></html>
