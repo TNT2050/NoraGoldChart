@@ -40,20 +40,9 @@ footer{height:24px;flex:0 0 24px;display:grid;place-items:center;border-top:1px 
 <body>
 <header><div class="brand"><span class="mark">N</span><span>NORA GOLD</span></div><div class="status">LIVE GOLD CHART · TVC:GOLD</div></header>
 
-<div class="toolbar-row"><div class="draw-toolbar" id="draw-toolbar" aria-label="ابزار ترسیم">
-<button type="button" data-tool="off" class="active">حرکت چارت</button>
-<button type="button" data-tool="select">انتخاب</button>
-<button type="button" data-tool="line">خط</button>
-<button type="button" data-tool="rect">مستطیل</button>
-<button type="button" data-tool="point">نقطه</button>
-<button type="button" id="delete-selected" class="danger">حذف انتخاب</button>
-<button type="button" id="clear-drawings" class="danger">پاک‌کردن همه</button>
-<small id="draw-status">ذخیره محلی: ۰</small>
-</div></div>
 <main class="chart" id="chart-area">
 <iframe id="gold-chart" title="TradingView Live Gold Chart" allowfullscreen></iframe>
 
-<svg id="drawing-layer" viewBox="0 0 100 100" preserveAspectRatio="none" aria-label="لایه ترسیمات"></svg>
 </main>
 <footer>نمودار زنده طلا از TradingView · نسخه مستقل نورا گلد</footer>
 <script>
@@ -70,100 +59,6 @@ const base="https://s.tradingview.com/goldprice/widgetembed/?hideideas=1&overrid
 document.getElementById("gold-chart").src=base+encodeURIComponent(JSON.stringify(config));
 </script>
 
-<script>
-(() => {
-  const KEY = "nora-gold-chart-drawings-v1";
-  const area = document.getElementById("chart-area");
-  const svg = document.getElementById("drawing-layer");
-  const status = document.getElementById("draw-status");
-  const toolbar = document.getElementById("draw-toolbar");
-  const NS = "http://www.w3.org/2000/svg";
-  let tool = "off", drawings = [], selected = null, active = null, dragOrigin = null;
-  try { drawings = JSON.parse(localStorage.getItem(KEY) || "[]"); if (!Array.isArray(drawings)) drawings = []; } catch (_) { drawings = []; }
-
-  const save = () => {
-    try {
-      localStorage.setItem(KEY, JSON.stringify(drawings));
-      status.textContent = "ذخیره محلی: " + drawings.length;
-    } catch (_) { status.textContent = "خطا در ذخیره‌سازی"; }
-  };
-  const coords = e => {
-    const r = svg.getBoundingClientRect();
-    return { x: Math.max(0, Math.min(100, (e.clientX-r.left)/r.width*100)),
-             y: Math.max(0, Math.min(100, (e.clientY-r.top)/r.height*100)) };
-  };
-  const el = (tag, attrs) => {
-    const n = document.createElementNS(NS, tag);
-    Object.entries(attrs).forEach(([k,v]) => n.setAttribute(k, v));
-    return n;
-  };
-  const render = () => {
-    svg.replaceChildren();
-    drawings.forEach(d => {
-      const common = { "data-id": d.id, fill: "none", stroke: d.id===selected ? "#ffffff" : "#e5b84f",
-        "stroke-width": d.id===selected ? ".65" : ".45", "vector-effect":"non-scaling-stroke",
-        "stroke-linecap":"round", "stroke-linejoin":"round" };
-      let node;
-      if (d.type === "line") node = el("line", {...common,x1:d.x1,y1:d.y1,x2:d.x2,y2:d.y2});
-      else if (d.type === "rect") node = el("rect", {...common,x:Math.min(d.x1,d.x2),y:Math.min(d.y1,d.y2),
-        width:Math.max(.5,Math.abs(d.x2-d.x1)),height:Math.max(.5,Math.abs(d.y2-d.y1)),
-        fill:"rgba(229,184,79,.08)"});
-      else node = el("circle", {...common,cx:d.x1,cy:d.y1,r:"1.05",fill:"#e5b84f"});
-      svg.appendChild(node);
-    });
-    status.textContent = "ذخیره محلی: " + drawings.length;
-    toolbar.querySelectorAll("[data-tool]").forEach(b => b.classList.toggle("active", b.dataset.tool===tool));
-    area.classList.toggle("draw-enabled", tool!=="off");
-  };
-  const setTool = t => { tool=t; selected=null; render(); };
-  toolbar.addEventListener("click", e => {
-    const b=e.target.closest("button"); if(!b) return;
-    if (b.dataset.tool) setTool(b.dataset.tool);
-  });
-  document.getElementById("delete-selected").addEventListener("click", () => {
-    if(selected===null) return;
-    drawings=drawings.filter(d=>d.id!==selected); selected=null; save(); render();
-  });
-  document.getElementById("clear-drawings").addEventListener("click", () => {
-    if(!drawings.length || !confirm("همه ترسیمات ذخیره‌شده روی این دستگاه پاک شوند؟")) return;
-    drawings=[]; selected=null; save(); render();
-  });
-  svg.addEventListener("pointerdown", e => {
-    const p=coords(e), hit=e.target.closest("[data-id]");
-    if(tool==="off") return;
-    if(tool==="select") {
-      if(!hit) { selected=null; render(); return; }
-      selected=hit.getAttribute("data-id");
-      const d=drawings.find(x=>x.id===selected);
-      dragOrigin={p, snapshot:{...d}};
-      svg.setPointerCapture(e.pointerId); render(); e.preventDefault(); return;
-    }
-    if(tool==="point") {
-      drawings.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random()),type:"point",x1:p.x,y1:p.y});
-      save(); render(); e.preventDefault(); return;
-    }
-    active={id:crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random()),type:tool,x1:p.x,y1:p.y,x2:p.x,y2:p.y};
-    drawings.push(active); svg.setPointerCapture(e.pointerId); render(); e.preventDefault();
-  });
-  svg.addEventListener("pointermove", e => {
-    const p=coords(e);
-    if(active) { active.x2=p.x; active.y2=p.y; render(); }
-    else if(dragOrigin && selected) {
-      const d=drawings.find(x=>x.id===selected), dx=p.x-dragOrigin.p.x, dy=p.y-dragOrigin.p.y, s=dragOrigin.snapshot;
-      d.x1=s.x1+dx; d.y1=s.y1+dy;
-      if(d.type!=="point"){d.x2=s.x2+dx;d.y2=s.y2+dy;}
-      render();
-    }
-  });
-  const finish = () => {
-    if(active) { const d=active; active=null; if(Math.hypot(d.x2-d.x1,d.y2-d.y1)<.25) drawings=drawings.filter(x=>x.id!==d.id); save(); render(); }
-    if(dragOrigin) { dragOrigin=null; save(); render(); }
-  };
-  svg.addEventListener("pointerup", finish);
-  svg.addEventListener("pointercancel", finish);
-  render();
-})();
-</script>
 <script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(err => console.warn("Service worker registration failed:", err)));
