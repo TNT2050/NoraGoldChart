@@ -1,6 +1,6 @@
-# NORA GOLD Chart
+# Youssef.Trader
 
-Independent live gold chart page for Nora Gold.
+Independent live gold chart page for Youssef.Trader.
 
 ## Current MVP
 - TradingView Gold widget using `TVC:GOLD`
@@ -8,7 +8,7 @@ Independent live gold chart page for Nora Gold.
 - Local overlay tools for drawing lines, rectangles and points; drawings autosave in this browser on this device
 - Move and delete saved drawings; chart gestures are available again via the “حرکت چارت” control
 - TradingView widget retains its own symbol and save-image controls
-- Dark black-and-gold Nora Gold frame
+- Dark black-and-gold Youssef.Trader frame
 - Tehran timezone
 - No external watchlist configured
 
